@@ -1,11 +1,17 @@
 package strategy;
 
 import java.util.List;
+import board.Board;
 
 public class KnightStrategy extends Strategy {
     @Override
-    public List<String> validMoves(String startLocation, boolean isWhite) {
-        return super.knightMoves(startLocation);
+    public List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite) {
+        return knightMoves(startLocation);
+    }
+
+    @Override
+    public List<String> attackedSquares(Board board, String startLocation, boolean isWhite) {
+        return knightMoves(startLocation);
     }
 
     @Override

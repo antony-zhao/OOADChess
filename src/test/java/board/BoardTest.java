@@ -17,8 +17,8 @@ public class BoardTest {
 
         board.move("a1", "b3");
 
-        assertNull(board.at(Board.convertFromMoveStr("a1")));
-        assertSame(knight, board.at(Board.convertFromMoveStr("b3")));
+        assertNull(board.pieceAt(Board.squareToCoordinates("a1")));
+        assertSame(knight, board.pieceAt(Board.squareToCoordinates("b3")));
     }
 
     @Test
@@ -29,8 +29,8 @@ public class BoardTest {
 
         board.move("a1", "a2");
 
-        assertSame(knight, board.at(Board.convertFromMoveStr("a1")));
-        assertNull(board.at(Board.convertFromMoveStr("a2")));
+        assertSame(knight, board.pieceAt(Board.squareToCoordinates("a1")));
+        assertNull(board.pieceAt(Board.squareToCoordinates("a2")));
     }
 
     @Test
@@ -41,8 +41,8 @@ public class BoardTest {
 
         board.move("a1", "a8");
 
-        assertNull(board.at(Board.convertFromMoveStr("a1")));
-        assertSame(queen, board.at(Board.convertFromMoveStr("a8")));
+        assertNull(board.pieceAt(Board.squareToCoordinates("a1")));
+        assertSame(queen, board.pieceAt(Board.squareToCoordinates("a8")));
     }
 
     @Test
@@ -53,7 +53,7 @@ public class BoardTest {
 
         board.move("a1", "b3");
 
-        assertSame(queen, board.at(Board.convertFromMoveStr("a1")));
-        assertNull(board.at(Board.convertFromMoveStr("b3")));
+        assertSame(queen, board.pieceAt(Board.squareToCoordinates("a1")));
+        assertNull(board.pieceAt(Board.squareToCoordinates("b3")));
     }
 }

@@ -6,63 +6,156 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Board {
-    List<List<Piece>> board = new ArrayList<>();
-    public final static int BOARD_SIZE = 8;
+    private final List<List<Piece>> board = new ArrayList<>();
+    public static final int BOARD_SIZE = 8;
     private boolean whiteTurn = true;
 
     public Board() {
-        for (int i = 0; i < BOARD_SIZE; i++) {
-            board.add(new ArrayList<>());
-            for (int j = 0; j < BOARD_SIZE; j++) {
-                board.get(i).add(null);
-            }
+        for (int col = 0; col < BOARD_SIZE; col++) {
+            List<Piece> file = new ArrayList<>();
+            for (int row = 0; row < BOARD_SIZE; row++) file.add(null);
+            board.add(file);
         }
     }
 
-    // TODO INSERT PIECE SOMEWHERE
-
-    public static List<Integer> convertFromMoveStr(String location) {
+    public static List<Integer> squareToCoordinates(String location) {
+        if (!isValidSquare(location)) {
+            throw new IllegalArgumentException("Invalid square: " + location);
+        }
         int col = location.charAt(0) - 'a';
         int row = location.charAt(1) - '1';
         return List.of(col, row);
     }
 
+    public static String coordinatesToSquare(int col, int row) {
+        return "" + (char) ('a' + col) + (char) ('1' + row);
+    }
+
     public static boolean isValidSquare(String location) {
-        return (location.charAt(0) >= 'a' && location.charAt(0) <= 'h') &&
-            (location.charAt(1) >= '1' && location.charAt(1) <= '8');
+        return location != null && location.length() == 2 &&
+                location.charAt(0) >= 'a' && location.charAt(0) <= 'h' &&
+                location.charAt(1) >= '1' && location.charAt(1) <= '8';
     }
 
-    public Piece at(List<Integer> location) {
-        return board.get(location.getFirst()).get(location.getLast());
+    public Piece pieceAt(List<Integer> location) {
+        return board.get(location.get(0)).get(location.get(1));
     }
 
-    public void place(String location, Piece piece) {
-        var locationIdx = convertFromMoveStr(location);
-        board.get(locationIdx.getFirst()).set(locationIdx.getLast(), piece);
+    public Piece pieceAt(int col, int row) {
+        return board.get(col).get(row);
     }
 
-    private void remove(String location) {
-        var locationIdx = convertFromMoveStr(location);
-        board.get(locationIdx.getFirst()).set(locationIdx.getLast(), null);
-    }
-
-    public void move(String startLocation, String endLocation) {
-        Piece startingPiece = at(convertFromMoveStr(startLocation));
-        boolean validMoveForPiece = false;
-        if (startingPiece == null) {
-            return;
+    public Piece pieceAt(String square) {
+        if (!isValidSquare(square)) {
+            return null;
         }
-        else {
-            var moves = startingPiece.getStrategy().validMoves(startLocation, startingPiece.getSide());
-            validMoveForPiece = moves.contains(endLocation);
-        }
-        // Check if endLocation is a valid move for this piece
-        // Insert into observer if end location has a piece that is captured
+        List<Integer> coordinates = squareToCoordinates(square);
+        return pieceAt(coordinates);
+    }
 
-        if (validMoveForPiece) { // Only the simplest check for now, need to add more of the complex checks later
-            place(endLocation, startingPiece);
-            remove(startLocation);
+    public void place(String square, Piece piece) {
+        List<Integer> coordinates = squareToCoordinates(square);
+        board.get(coordinates.get(0)).set(coordinates.get(1), piece);
+    }
+
+    public List<String> legalMoves(String startLocation) {
+        if (!isValidSquare(startLocation)) {
+            return null;
         }
-        this.whiteTurn = !this.whiteTurn;
+        Piece piece = pieceAt(startLocation);
+        if (piece == null || piece.getSide() != whiteTurn) {
+            return null;
+        }
+
+        return piece.getStrategy()
+                .pseudoLegalMoves(this, startLocation, piece.getSide())
+                .stream()
+                .filter(to -> isLegalMove(startLocation, to))
+                .toList();
+    }
+
+    public boolean isLegalMove(String startLocation, String endLocation) {
+        if (!isValidSquare(startLocation) || !isValidSquare(endLocation) || startLocation.equals(endLocation))
+        {
+            return false;
+        }
+
+        Piece moving = pieceAt(startLocation);
+        if (moving == null || moving.getSide() != whiteTurn) {
+            return false;
+        }
+
+        Piece target = pieceAt(endLocation);
+        if (target != null && (target.getSide() == moving.getSide() || target.getStrategy().isKing())) {
+            // checkmate logic should be handled elsewhere
+            return false;
+        }
+
+        if (!moving.getStrategy()
+                .pseudoLegalMoves(this, startLocation, moving.getSide())
+                .contains(endLocation)) return false;
+
+        return leavesKingSafe(startLocation, endLocation, moving.getSide());
+    }
+
+    public boolean isInCheck(boolean whiteSide) {
+        String kingSquare = findKing(whiteSide);
+
+        return kingSquare != null && isSquareAttacked(kingSquare, !whiteSide); // null check is since we don't actually have king implemented currently
+    }
+
+    public boolean isSquareAttacked(String square, boolean byWhite) {
+        if (!isValidSquare(square)) {
+            return false;
+        }
+        for (int col = 0; col < BOARD_SIZE; col++) {
+            for (int row = 0; row < BOARD_SIZE; row++) {
+                Piece piece = pieceAt(col, row);
+                if (piece == null || piece.getSide() != byWhite) {
+                    continue;
+                }
+                String from = coordinatesToSquare(col, row);
+                if (piece.getStrategy().attackedSquares(this, from, byWhite).contains(square)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private String findKing(boolean whiteSide) {
+        for (int col = 0; col < BOARD_SIZE; col++) {
+            for (int row = 0; row < BOARD_SIZE; row++) {
+                Piece piece = pieceAt(col, row);
+                if (piece != null && piece.getSide() == whiteSide && piece.getStrategy().isKing()) {
+                    return coordinatesToSquare(col, row);
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean leavesKingSafe(String from, String to, boolean side) {
+        Piece moving = pieceAt(from);
+        Piece captured = pieceAt(to);
+        place(from, null);
+        place(to, moving);
+        try {
+            return !isInCheck(side);
+        } finally {
+            place(from, moving);
+            place(to, captured);
+        }
+    }
+
+    public boolean move(String startLocation, String endLocation) {
+        if (!isLegalMove(startLocation, endLocation)) {
+            return false;
+        }
+        Piece moving = pieceAt(startLocation);
+        place(startLocation, null);
+        place(endLocation, moving);
+        whiteTurn = !whiteTurn;
+        return true;
     }
 }

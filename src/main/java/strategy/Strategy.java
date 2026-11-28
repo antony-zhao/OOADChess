@@ -5,20 +5,17 @@ import board.Board;
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.lang.Math.min;
-
 public abstract class Strategy {
-    private final List<List<Integer>> knightOffsets = List.of(
-            List.of(2, 1),
-            List.of(2, -1),
-            List.of(-2, 1),
-            List.of(-2, -1),
-            List.of(1, 2),
-            List.of(1, -2),
-            List.of(-1, 2),
-            List.of(-1, -2)
-    );
-    public abstract List<String> validMoves(String startLocation, boolean isWhite);
+    private static final int[][] KNIGHT_OFFSETS = {
+            {2, 1}, {2, -1}, {-2, 1}, {-2, -1},
+            {1, 2}, {1, -2}, {-1, 2}, {-1, -2}
+    };
+
+    // Returns potential squares without considering how it affects the board (so things like checks)
+    public abstract List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite);
+
+    // Returns squares attacked by this piece, mostly relevant for something like a pawn that attacks places it doesn't move
+    public abstract List<String> attackedSquares(Board board, String startLocation, boolean isWhite);
 
     public static String offset(String startLocation, int colOffset, int rowOffset) {
         char file = (char) (startLocation.charAt(0) + colOffset);
@@ -26,54 +23,44 @@ public abstract class Strategy {
         return "" + file + rank;
     }
 
-    List<String> rookMoves(String startLocation) {
-        List<String> possibleMoves = new ArrayList<>();
-        for (int i = 1; i < Board.BOARD_SIZE; i++) {
-            possibleMoves.add(offset(startLocation, i, 0));
-            possibleMoves.add(offset(startLocation, -i, 0));
-            possibleMoves.add(offset(startLocation, 0, i));
-            possibleMoves.add(offset(startLocation, 0, -i));
+    protected List<String> rookMoves(Board board, String start) {
+        return slidingMoves(board, start, new int[][] {
+                {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+        }, Board.BOARD_SIZE - 1);
+    }
+
+    protected List<String> bishopMoves(Board board, String start) {
+        return slidingMoves(board, start, new int[][] {
+                {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+        }, Board.BOARD_SIZE - 1);
+    }
+
+    protected List<String> slidingMoves(Board board, String start, int[][] directions, int maxDistance) {
+        List<String> moves = new ArrayList<>();
+        for (int[] direction : directions) {
+            for (int distance = 1; distance <= maxDistance; distance++) {
+                String square = offset(start, direction[0] * distance, direction[1] * distance);
+                if (!Board.isValidSquare(square)) break;
+                moves.add(square);
+                if (board.pieceAt(square) != null) break;
+            }
         }
-        possibleMoves.removeIf(move -> !Board.isValidSquare(move));
-        return possibleMoves;
+        return moves;
     }
 
-    List<String> bishopMoves(String startLocation) {
-        List<String> possibleMoves = new ArrayList<>();
-        for(int i = 1; i < Board.BOARD_SIZE; i++) {
-            String upRight = offset(startLocation, i, i);
-            String upLeft = offset(startLocation, i, -i);
-            String downRight = offset(startLocation, -i, i);
-            String downLeft = offset(startLocation, -i, -i);
-            possibleMoves.addAll(List.of(upRight, upLeft, downRight, downLeft));
+    protected List<String> knightMoves(String start) {
+        List<String> moves = new ArrayList<>();
+        for (int[] offset : KNIGHT_OFFSETS) {
+            String square = offset(start, offset[0], offset[1]);
+            if (Board.isValidSquare(square)) {
+                moves.add(square);
+            }
         }
-        possibleMoves.removeIf(move -> !Board.isValidSquare(move));
-        return possibleMoves;
+        return moves;
     }
 
-    List<String> knightMoves(String startLocation) {
-        List<String> possibleMoves = new ArrayList<>();
-        for (List<Integer> knightOffset : knightOffsets) {
-            possibleMoves.add(offset(startLocation, knightOffset.get(0), knightOffset.get(1)));
-        }
-        return possibleMoves.stream()
-                .filter(Board::isValidSquare)
-                .toList();
-    }
-
-    public boolean isKnight() {
-        return false; // For jumping over pieces
-    }
-
-    public boolean isPawn() {
-        return false; // Uses bishop and rook moves but very limited range, also promotion
-    }
-
-    public boolean isRook() {
-        return false; // Needed for castling
-    }
-
-    public boolean isKing() {
-        return false; // For different things like castling, game end/check, and limited movement
-    }
+    public boolean isKnight() { return false; }
+    public boolean isPawn() { return false; }
+    public boolean isRook() { return false; }
+    public boolean isKing() { return false; }
 }
