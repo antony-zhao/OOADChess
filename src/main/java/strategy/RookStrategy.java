@@ -5,6 +5,8 @@ import board.Board;
 import java.util.List;
 
 public class RookStrategy extends Strategy {
+    private boolean moved = false;
+
     @Override
     public List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite) {
         List<String> moves = rookMoves(board, startLocation);
@@ -19,5 +21,13 @@ public class RookStrategy extends Strategy {
     @Override
     public boolean isRook() {
         return true;
+    }
+
+    public void move() {
+        moved = true;
+    }
+
+    public boolean hasMoved() {
+        return moved;
     }
 }

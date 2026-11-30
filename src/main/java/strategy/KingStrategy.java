@@ -8,9 +8,14 @@ public class KingStrategy extends Strategy {
 
     @Override
     public List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite) {
-        return slidingMoves(board, startLocation, new int[][] {
+        List<String> moves = slidingMoves(board, startLocation, new int[][] {
                         {1, 1}, {1, -1}, {-1, 1}, {-1, -1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}
                 }, 1);
+        if (!moved) {
+            moves.add("O-O");
+            moves.add("O-O-O");
+        }
+        return moves;
     }
 
     @Override

@@ -98,7 +98,9 @@ public class Board {
 
         if (!moving.getStrategy()
                 .pseudoLegalMoves(this, startLocation, moving.getSide())
-                .contains(endLocation)) return false;
+                .contains(endLocation)) {
+            return false;
+        }
 
         return leavesKingSafe(startLocation, endLocation, moving.getSide());
     }
@@ -107,6 +109,46 @@ public class Board {
         String kingSquare = findKing(whiteSide);
 
         return kingSquare != null && isSquareAttacked(kingSquare, !whiteSide); // null check is since we don't actually have king implemented currently
+    }
+
+    private boolean canCastle(String from, String to, boolean side) {
+        int homeRank = side ? 1 : 8; // white king is at e1 and black king is at e8.
+        if (!from.equals("e" + homeRank) ||
+                !(to.equals("g" + homeRank) || to.equals("c" + homeRank))) {
+            return false;
+        }
+
+        Piece king = pieceAt(from); // Checking that the king conditions work for castling
+        if (king == null || !king.getStrategy().isKing() || king.getSide() != side
+               || king.getStrategy().hasMoved() || isInCheck(side)) {
+            return false;
+        }
+
+        boolean kingSide = to.charAt(0) == 'g'; // castling to g requires the h rook.
+        String rookSquare = (kingSide ? "h" : "a") + homeRank; // otherwise it's using the "a" rook
+        Piece rook = pieceAt(rookSquare);
+
+        if (rook == null || rook.getSide() != side
+                || !(rook.getStrategy().isRook())
+                || rook.getStrategy().hasMoved()) {
+            return false;
+        }
+        String[] squares;
+        if (kingSide) {
+            squares = new String[]{"f" + homeRank, "g" + homeRank};
+        }
+        else {
+            squares = new String[]{"d" + homeRank, "c" + homeRank, "b" + homeRank};
+        }
+        for (String square : squares) {
+            if (pieceAt(square) != null) {
+                return false;
+            }
+        }
+
+
+        String transit = (kingSide ? "f" : "d") + homeRank; // the square before the final location
+        return !isSquareAttacked(transit, !side) && !isSquareAttacked(to, !side);
     }
 
     public boolean isSquareAttacked(String square, boolean byWhite) {
