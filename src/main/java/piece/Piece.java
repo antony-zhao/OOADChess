@@ -18,4 +18,8 @@ public class Piece {
     public Strategy getStrategy() {
         return strategy;
     }
+
+    public void move() {
+        this.strategy.move();
+    }
 }

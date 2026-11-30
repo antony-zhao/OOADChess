@@ -154,6 +154,7 @@ public class Board {
             return false;
         }
         Piece moving = pieceAt(startLocation);
+        moving.move();
         place(startLocation, null);
         place(endLocation, moving);
         whiteTurn = !whiteTurn;

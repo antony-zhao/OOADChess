@@ -11,6 +11,12 @@ public abstract class Strategy {
             {1, 2}, {1, -2}, {-1, 2}, {-1, -2}
     };
 
+    public void move() {}
+
+    public boolean hasMoved() {
+        return true;
+    }
+
     // Returns potential squares without considering how it affects the board (so things like checks)
     public abstract List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite);
 
