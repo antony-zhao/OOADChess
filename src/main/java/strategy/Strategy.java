@@ -59,7 +59,6 @@ public abstract class Strategy {
         return moves;
     }
 
-    public boolean isKnight() { return false; }
     public boolean isPawn() { return false; }
     public boolean isRook() { return false; }
     public boolean isKing() { return false; }

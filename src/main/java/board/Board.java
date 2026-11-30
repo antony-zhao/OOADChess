@@ -9,6 +9,7 @@ public class Board {
     private final List<List<Piece>> board = new ArrayList<>();
     public static final int BOARD_SIZE = 8;
     private boolean whiteTurn = true;
+    public boolean gameOver = false;
 
     public Board() {
         for (int col = 0; col < BOARD_SIZE; col++) {

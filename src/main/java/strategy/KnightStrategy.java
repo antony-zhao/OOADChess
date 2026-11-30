@@ -13,9 +13,4 @@ public class KnightStrategy extends Strategy {
     public List<String> attackedSquares(Board board, String startLocation, boolean isWhite) {
         return knightMoves(startLocation);
     }
-
-    @Override
-    public boolean isKnight() {
-        return true;
-    }
 }
