@@ -14,7 +14,10 @@ public class PlayChess {
 
     // we will have move recording logic and update logic in here
     public void play() {
-        while (gameBoard.getGameOver() == 0) {
+        while (true) {
+            if (gameBoard.isGameOver()) {
+                break;
+            }
             List<String> currentMove = selectMove();
             gameBoard.move(currentMove.get(0), currentMove.get(1));
         }

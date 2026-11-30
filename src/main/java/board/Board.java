@@ -204,13 +204,10 @@ public class Board {
         place(startLocation, null);
         place(endLocation, moving);
         whiteTurn = !whiteTurn;
-        // check if game is over
-        isGameOver();
-        // then next turn
         return true;
     }
 
-    public void isGameOver() {
+    public boolean isGameOver() {
         if (!hasLegalMoves()) {
             if (isInCheck(whiteTurn)) {
                 if (whiteTurn) {
@@ -223,7 +220,9 @@ public class Board {
             else {
                 gameOver = 3; // stalemate
             }
+            return true;
         }
+        return false;
     }
 
     public boolean hasLegalMoves() {
