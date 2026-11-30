@@ -9,7 +9,7 @@ public class Board {
     private final List<List<Piece>> board = new ArrayList<>();
     public static final int BOARD_SIZE = 8;
     private boolean whiteTurn = true;
-    public boolean gameOver = false;
+    public int gameOver = 0;
 
     public Board() {
         for (int col = 0; col < BOARD_SIZE; col++) {
@@ -17,6 +17,10 @@ public class Board {
             for (int row = 0; row < BOARD_SIZE; row++) file.add(null);
             board.add(file);
         }
+    }
+
+    public int getGameOver() {
+        return this.gameOver;
     }
 
     public static List<Integer> squareToCoordinates(String location) {
@@ -158,6 +162,39 @@ public class Board {
         place(startLocation, null);
         place(endLocation, moving);
         whiteTurn = !whiteTurn;
+        // check if game is over
+        isGameOver();
+        // then next turn
         return true;
+    }
+
+    public void isGameOver() {
+        if (!hasLegalMoves()) {
+            if (isInCheck(whiteTurn)) {
+                if (whiteTurn) {
+                    gameOver = 2; // black won
+                }
+                else {
+                    gameOver = 1; // white won
+                }
+            }
+            else {
+                gameOver = 3; // stalemate
+            }
+        }
+    }
+
+    public boolean hasLegalMoves() {
+        List<String> legalMoves = new ArrayList<String>();
+        for (int col = 0; col < BOARD_SIZE; col++) {
+            for (int row = 0; row < BOARD_SIZE; row++) {
+                Piece piece = pieceAt(col, row);
+                if (piece != null && piece.getSide() == whiteTurn) {
+                    String startLocation = coordinatesToSquare(col, row);
+                    legalMoves.addAll(legalMoves(startLocation));
+                }
+            }
+        }
+        return !legalMoves.isEmpty();
     }
 }

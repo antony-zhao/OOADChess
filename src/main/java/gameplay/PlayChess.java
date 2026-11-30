@@ -14,12 +14,20 @@ public class PlayChess {
 
     // we will have move recording logic and update logic in here
     public void play() {
-        while (!gameBoard.gameOver) {
+        while (gameBoard.getGameOver() == 0) {
             List<String> currentMove = selectMove();
             gameBoard.move(currentMove.get(0), currentMove.get(1));
         }
 
         System.out.print("Game Over!");
+        int winner = gameBoard.getGameOver();
+        if (winner == 1) {
+            System.out.print("White won!");
+        } else if (winner == 2) {
+            System.out.print("Black won!");
+        } else {
+            System.out.print("Stalemate!");
+        }
     }
 
     public List<String> selectMove() {
