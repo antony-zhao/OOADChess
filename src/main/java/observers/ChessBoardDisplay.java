@@ -11,13 +11,12 @@ public class ChessBoardDisplay extends Observer {
     private static final Color LIGHT_SQUARE = new Color(240, 217, 181);
     private static final Color DARK_SQUARE = new Color(181, 136, 99);
 
-    // Filled Unicode chess symbols (colored white/black via foreground)
-    private static final String KING   = "\u265A"; // ♚
-    private static final String QUEEN  = "\u265B"; // ♛
-    private static final String ROOK   = "\u265C"; // ♜
-    private static final String BISHOP = "\u265D"; // ♝
-    private static final String KNIGHT = "\u265E"; // ♞
-    private static final String PAWN   = "\u265F"; // ♟
+    private static final String KING   = "♚";
+    private static final String QUEEN  = "♛";
+    private static final String ROOK   = "♜";
+    private static final String BISHOP = "♝";
+    private static final String KNIGHT = "♞";
+    private static final String PAWN   = "♟";
 
     public ChessBoardDisplay() {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
