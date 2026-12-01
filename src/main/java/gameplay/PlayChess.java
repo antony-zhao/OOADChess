@@ -39,7 +39,7 @@ public class PlayChess {
         String endingSquare;
 
         while (true) {
-            System.out.print("Enter the piece square you want to move and where you want to move it to in chess notation (ex: pawn on e4 to e5, enter: 'e4 e5': ");
+            System.out.print("Enter in chess notation the piece you want to move and to where (ex: pawn on e4 to e5, enter: 'e4 e5': ");
             String input = scanner.nextLine().trim();
             System.out.println(input);
 

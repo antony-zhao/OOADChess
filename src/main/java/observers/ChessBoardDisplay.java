@@ -11,47 +11,81 @@ public class ChessBoardDisplay extends Observer {
     private static final Color LIGHT_SQUARE = new Color(240, 217, 181);
     private static final Color DARK_SQUARE = new Color(181, 136, 99);
 
+    // Filled Unicode chess symbols (colored white/black via foreground)
+    private static final String KING   = "\u265A"; // ♚
+    private static final String QUEEN  = "\u265B"; // ♛
+    private static final String ROOK   = "\u265C"; // ♜
+    private static final String BISHOP = "\u265D"; // ♝
+    private static final String KNIGHT = "\u265E"; // ♞
+    private static final String PAWN   = "\u265F"; // ♟
+
     public ChessBoardDisplay() {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 
+        // 1. Build the 8x8 Board Grid
         JPanel boardPanel = new JPanel(new GridLayout(8, 8));
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 JLabel square = new JLabel("", SwingConstants.CENTER);
                 square.setOpaque(true);
-                square.setFont(new Font("SansSerif", Font.BOLD, 32));
+                square.setFont(new Font("SansSerif", Font.PLAIN, 40));
                 squares[row][col] = square;
                 boardPanel.add(square);
             }
         }
 
+        // 2. Build Rank Labels (8 down to 1) on the Left
+        JPanel rankPanel = new JPanel(new GridLayout(8, 1));
+        rankPanel.setPreferredSize(new Dimension(30, 0));
+        for (int row = 0; row < 8; row++) {
+            JLabel rankLabel = new JLabel(String.valueOf(8 - row), SwingConstants.CENTER);
+            rankLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+            rankPanel.add(rankLabel);
+        }
+
+        // 3. Build File Labels (a through h) on the Bottom
+        JPanel filePanel = new JPanel(new GridLayout(1, 8));
+        filePanel.setBorder(BorderFactory.createEmptyBorder(4, 30, 4, 0)); // 30px left offset matches rankPanel
+        for (char file = 'a'; file <= 'h'; file++) {
+            JLabel fileLabel = new JLabel(String.valueOf(file), SwingConstants.CENTER);
+            fileLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+            filePanel.add(fileLabel);
+        }
+
+        // 4. Combine Board + Rank/File Labels into a Wrapper Panel
+        JPanel boardWithLabels = new JPanel(new BorderLayout());
+        boardWithLabels.add(rankPanel, BorderLayout.WEST);
+        boardWithLabels.add(boardPanel, BorderLayout.CENTER);
+        boardWithLabels.add(filePanel, BorderLayout.SOUTH);
+
         resetSquareColors();
         initializeStartingBoard();
 
+        // 5. Configure Status Bar
         statusBar.setFont(new Font("SansSerif", Font.BOLD, 16));
         statusBar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        frame.add(boardPanel, BorderLayout.CENTER);
+        frame.add(boardWithLabels, BorderLayout.CENTER);
         frame.add(statusBar, BorderLayout.SOUTH);
 
-        frame.setSize(600, 650);
+        frame.setSize(640, 680);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
 
     private void initializeStartingBoard() {
-        String[] backRank = {"R", "N", "B", "Q", "K", "B", "N", "R"};
+        String[] backRank = {ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK};
         for (int col = 0; col < 8; col++) {
             setSquare(0, col, backRank[col], Color.BLACK);
-            setSquare(1, col, "P", Color.BLACK);
-            setSquare(6, col, "P", Color.WHITE);
+            setSquare(1, col, PAWN, Color.BLACK);
+            setSquare(6, col, PAWN, Color.WHITE);
             setSquare(7, col, backRank[col], Color.WHITE);
         }
     }
 
-    private void setSquare(int row, int col, String text, Color color) {
-        squares[row][col].setText(text);
+    private void setSquare(int row, int col, String symbol, Color color) {
+        squares[row][col].setText(symbol);
         squares[row][col].setForeground(color);
     }
 
@@ -74,8 +108,8 @@ public class ChessBoardDisplay extends Observer {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 JLabel sq = squares[row][col];
-                if ("K".equals(sq.getText()) && opponentKingColor.equals(sq.getForeground())) {
-                    sq.setBackground(new Color(220, 70, 70)); // Red highlight for check
+                if (KING.equals(sq.getText()) && opponentKingColor.equals(sq.getForeground())) {
+                    sq.setBackground(new Color(220, 70, 70));
                     return;
                 }
             }
@@ -85,7 +119,6 @@ public class ChessBoardDisplay extends Observer {
     @Override
     public void update(Context ctx) {
         SwingUtilities.invokeLater(() -> {
-            // 1. Clear any previous check highlight
             resetSquareColors();
 
             int[] start = parseLocation(ctx.startLocation);
@@ -97,23 +130,20 @@ public class ChessBoardDisplay extends Observer {
             String piece = startSq.getText();
             Color movingColor = startSq.getForeground();
 
-            // 2. Handle promotion
+            // Promote Pawn to Queen symbol
             if (ctx.isPromote) {
-                piece = "Q";
+                piece = QUEEN;
             }
 
-            // 3. Move piece (automatically overwrites captured piece)
             endSq.setText(piece);
             endSq.setForeground(movingColor);
             startSq.setText("");
 
-            // 4. Highlight the opponent's King if in check
             if (ctx.isCheck) {
                 Color defenderColor = movingColor.equals(Color.WHITE) ? Color.BLACK : Color.WHITE;
                 highlightKingInCheck(defenderColor);
             }
 
-            // 5. Update status bar
             String status = ctx.startLocation + " → " + ctx.endLocation;
             if (ctx.isCapture) status += " | Capture!";
             if (ctx.isCheck) status += " | CHECK!";
