@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Board {
+    public record Move(String from, String to) {}
+
     private final List<List<Piece>> board = new ArrayList<>();
     public static final int BOARD_SIZE = 8;
     private boolean whiteTurn = true;
@@ -331,16 +333,22 @@ public class Board {
     }
 
     public boolean hasLegalMoves() {
-        List<String> legalMoves = new ArrayList<String>();
+        return !allLegalMoves().isEmpty();
+    }
+
+    public List<Move> allLegalMoves() {
+        List<Move> legalMoves = new ArrayList<>();
         for (int col = 0; col < BOARD_SIZE; col++) {
             for (int row = 0; row < BOARD_SIZE; row++) {
                 Piece piece = pieceAt(col, row);
                 if (piece != null && piece.getSide() == whiteTurn) {
                     String startLocation = coordinatesToSquare(col, row);
-                    legalMoves.addAll(legalMoves(startLocation));
+                    for (String destination : legalMoves(startLocation)) {
+                        legalMoves.add(new Move(startLocation, destination));
+                    }
                 }
             }
         }
-        return !legalMoves.isEmpty();
+        return legalMoves;
     }
 }

@@ -6,6 +6,9 @@ import piece.Piece;
 import piece.PieceFactory;
 import strategy.KnightStrategy;
 import strategy.QueenStrategy;
+import strategy.KingStrategy;
+import strategy.PawnStrategy;
+import strategy.RookStrategy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -59,6 +62,51 @@ public class BoardTest {
     }
 
     @Test
+    public void testPromotion() {
+        Board board = new Board();
+        Piece pawn = new Piece(new PawnStrategy(), true);
+        board.place("a1", new Piece(new KingStrategy(), true));
+        board.place("h8", new Piece(new KingStrategy(), false));
+        board.place("e7", pawn);
+
+        assertTrue(board.move("e7", "e8"));
+        assertSame(pawn, board.pieceAt("e8"));
+        assertTrue(pawn.getStrategy() instanceof QueenStrategy);
+    }
+
+    @Test
+    public void testKingsideCastle() {
+        Board board = new Board();
+        Piece king = new Piece(new KingStrategy(), true);
+        Piece rook = new Piece(new RookStrategy(), true);
+        board.place("e1", king);
+        board.place("h1", rook);
+        board.place("e8", new Piece(new KingStrategy(), false));
+
+        assertTrue(board.move("e1", "O-O"));
+        assertSame(king, board.pieceAt("g1"));
+        assertSame(rook, board.pieceAt("f1"));
+        assertNull(board.pieceAt("e1"));
+        assertNull(board.pieceAt("h1"));
+    }
+
+    @Test
+    public void testQueensideCastle() {
+        Board board = new Board();
+        Piece king = new Piece(new KingStrategy(), true);
+        Piece rook = new Piece(new RookStrategy(), true);
+        board.place("e1", king);
+        board.place("a1", rook);
+        board.place("e8", new Piece(new KingStrategy(), false));
+
+        assertTrue(board.move("e1", "O-O-O"));
+        assertSame(king, board.pieceAt("c1"));
+        assertSame(rook, board.pieceAt("d1"));
+        assertNull(board.pieceAt("e1"));
+        assertNull(board.pieceAt("a1"));
+    }
+
+    @Test
     public void testBlackWin() {
         Board board = new Board();
         PieceFactory pieceFactory = new PieceFactory();
@@ -84,6 +132,8 @@ public class BoardTest {
         board.place("a8", whiteQueen2);
         board.move("a8", "a3");
         assertTrue(board.isGameOver());
+        assertTrue(whiteQueen1.getStrategy().hasMoved());
+        assertFalse(whiteQueen1.getStrategy().isRook());
         assertSame(1, board.getGameOver());
     }
 
