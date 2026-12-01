@@ -41,6 +41,7 @@ public class PlayChess {
         while (true) {
             System.out.print("Enter the piece square you want to move and where you want to move it to in chess notation (ex: pawn on e4 to e5, enter: 'e4 e5': ");
             String input = scanner.nextLine().trim();
+            System.out.println(input);
 
             // Split the input by one or more spaces
             String[] parts = input.split("\\s+");

@@ -3,7 +3,7 @@ package piece;
 import strategy.*;
 
 public class PieceFactory {
-    //private final Strategy PAWN_STRATEGY; // placeholder
+    private final Strategy PAWN_STRATEGY = new PawnStrategy();
     private final Strategy KNIGHT_STRATEGY = new KnightStrategy();
     private final Strategy BISHOP_STRATEGY = new BishopStrategy();
     private final Strategy ROOK_STRATEGY = new RookStrategy();
@@ -14,27 +14,27 @@ public class PieceFactory {
 
     }
 
-    //public Piece createPawn(boolean isWhite) {
-    //    return new Piece(PAWN_STRATEGY, isWhite);
-    //}
+    public Piece createPawn(boolean isWhite) {
+        return new Piece(new PawnStrategy(), isWhite);
+    }
 
     public Piece createKnight(boolean isWhite) {
-        return new Piece(KNIGHT_STRATEGY, isWhite);
+        return new Piece(new KnightStrategy(), isWhite);
     }
 
     public Piece createBishop(boolean isWhite) {
-        return new Piece(BISHOP_STRATEGY, isWhite);
+        return new Piece(new BishopStrategy(), isWhite);
     }
 
     public Piece createRook(boolean isWhite) {
-        return new Piece(ROOK_STRATEGY, isWhite);
+        return new Piece(new RookStrategy(), isWhite);
     }
 
     public Piece createQueen(boolean isWhite) {
-        return new Piece(QUEEN_STRATEGY, isWhite);
+        return new Piece(new QueenStrategy(), isWhite);
     }
 
     public Piece createKing(boolean isWhite) {
-        return new Piece(KING_STRATEGY, isWhite);
+        return new Piece(new KingStrategy(), isWhite);
     }
 }

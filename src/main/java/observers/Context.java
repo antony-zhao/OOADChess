@@ -1,8 +1,8 @@
 package observers;
 
 public class Context {
-    private final boolean successfulMove, isCapture, isCheck, isCastle, isMate;
-    private final String startLocation, endLocation;
+    public final boolean successfulMove, isCapture, isCheck, isCastle, isMate, isPromote;
+    public final String startLocation, endLocation;
 
     private Context(Builder builder) {
         this.successfulMove = builder.successfulMove;
@@ -12,6 +12,7 @@ public class Context {
         this.isMate = builder.isMate;
         this.startLocation = builder.startLocation;
         this.endLocation = builder.endLocation;
+        this.isPromote = builder.isPromote;
     }
 
     public static Builder builder() {
@@ -23,13 +24,14 @@ public class Context {
     }
 
     public static class Builder {
-        private boolean successfulMove;
-        private boolean isCapture;
-        private boolean isCheck;
-        private boolean isCastle;
-        private boolean isMate;
-        private String startLocation;
-        private String endLocation;
+        private boolean successfulMove; //no
+        private boolean isCapture; //yes - done
+        private boolean isCheck; //yes - done
+        private boolean isCastle; //yes
+        private boolean isMate; //no
+        private String startLocation; //yes - done
+        private String endLocation; //yes - done
+        private boolean isPromote; //yes - done
 
         public Builder startLocation(String startLocation) {
             this.startLocation = startLocation;
@@ -63,6 +65,11 @@ public class Context {
 
         public Builder successfulMove(boolean successfulMove) {
             this.successfulMove = successfulMove;
+            return this;
+        }
+
+        public Builder isPromote(boolean isPromote) {
+            this.isPromote = isPromote;
             return this;
         }
 

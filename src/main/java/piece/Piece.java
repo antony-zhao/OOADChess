@@ -1,5 +1,6 @@
 package piece;
 
+import strategy.QueenStrategy;
 import strategy.Strategy;
 
 public class Piece {
@@ -22,4 +23,6 @@ public class Piece {
     public void move() {
         this.strategy.move();
     }
+
+    public void promote() { this.strategy = new QueenStrategy();}
 }

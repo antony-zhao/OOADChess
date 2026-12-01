@@ -1,6 +1,10 @@
 package board;
 
+import observers.Context;
+import observers.EventBus;
 import piece.Piece;
+import observers.Context.Builder;
+import piece.PieceFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,12 +14,49 @@ public class Board {
     public static final int BOARD_SIZE = 8;
     private boolean whiteTurn = true;
     public int gameOver = 0;
+    public Builder turnBuilder;
 
     public Board() {
         for (int col = 0; col < BOARD_SIZE; col++) {
             List<Piece> file = new ArrayList<>();
             for (int row = 0; row < BOARD_SIZE; row++) file.add(null);
             board.add(file);
+        }
+    }
+
+    public Board(String type) {
+        this(); // Initializes the 8x8 empty grid first!
+
+        PieceFactory pieceFactory = new PieceFactory();
+
+        if ("default".equalsIgnoreCase(type)) {
+            // --- WHITE PIECES (Ranks 1 and 2) ---
+            place("a1", pieceFactory.createRook(true));
+            place("b1", pieceFactory.createKnight(true));
+            place("c1", pieceFactory.createBishop(true));
+            place("d1", pieceFactory.createQueen(true));
+            place("e1", pieceFactory.createKing(true));
+            place("f1", pieceFactory.createBishop(true));
+            place("g1", pieceFactory.createKnight(true));
+            place("h1", pieceFactory.createRook(true));
+
+            for (char file = 'a'; file <= 'h'; file++) {
+                place(file + "2", pieceFactory.createPawn(true));
+            }
+
+            // --- BLACK PIECES (Ranks 7 and 8) ---
+            for (char file = 'a'; file <= 'h'; file++) {
+                place(file + "7", pieceFactory.createPawn(false));
+            }
+
+            place("a8", pieceFactory.createRook(false));
+            place("b8", pieceFactory.createKnight(false));
+            place("c8", pieceFactory.createBishop(false));
+            place("d8", pieceFactory.createQueen(false));
+            place("e8", pieceFactory.createKing(false));
+            place("f8", pieceFactory.createBishop(false));
+            place("g8", pieceFactory.createKnight(false));
+            place("h8", pieceFactory.createRook(false));
         }
     }
 
@@ -108,7 +149,7 @@ public class Board {
     public boolean isInCheck(boolean whiteSide) {
         String kingSquare = findKing(whiteSide);
 
-        return kingSquare != null && isSquareAttacked(kingSquare, !whiteSide); // null check is since we don't actually have king implemented currently
+        return kingSquare != null && isSquareAttacked(kingSquare, !whiteSide);
     }
 
     private boolean canCastle(String from, String to, boolean side) {
@@ -192,10 +233,14 @@ public class Board {
         } finally {
             place(from, moving);
             place(to, captured);
+            if (captured != null) {
+                turnBuilder = turnBuilder.isCapture(true);
+            }
         }
     }
 
     public boolean move(String startLocation, String endLocation) {
+        turnBuilder = new Builder();
         if (!isLegalMove(startLocation, endLocation)) {
             return false;
         }
@@ -203,8 +248,26 @@ public class Board {
         moving.move();
         place(startLocation, null);
         place(endLocation, moving);
+        promote(moving, endLocation);
+        turnBuilder = turnBuilder.isCheck(isInCheck(whiteTurn));
+        turnBuilder = turnBuilder.startLocation(startLocation);
+        turnBuilder = turnBuilder.endLocation(endLocation);
         whiteTurn = !whiteTurn;
+        Context turnContext = turnBuilder.build();
+        EventBus.getBus().updateObservers(turnContext);
         return true;
+    }
+
+    public void promote(Piece piece, String endLocation) {
+        if (piece.getStrategy().isPawn()) {
+            if (whiteTurn && endLocation.matches(".*[8].*")) {
+                piece.promote();
+                turnBuilder = turnBuilder.isPromote(true);
+            } else if (!whiteTurn && endLocation.matches(".*[1].*")) {
+                piece.promote();
+                turnBuilder = turnBuilder.isPromote(true);
+            }
+        }
     }
 
     public boolean isGameOver() {
