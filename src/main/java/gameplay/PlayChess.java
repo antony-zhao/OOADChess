@@ -43,14 +43,13 @@ public class PlayChess {
             String input = scanner.nextLine().trim();
             System.out.println(input);
 
-            // Split the input by one or more spaces
+            // Use regex to split
             String[] parts = input.split("\\s+");
 
-            // Check that exactly two parts were entered and validate both
             if (parts.length == 2 && gameBoard.isLegalMove(parts[0], parts[1])) {
                 startingSquare = parts[0];
                 endingSquare = parts[1];
-                break; // Valid input; exit the loop
+                break;
             }
 
             System.out.println("Invalid input. Enter two coordinates separated by a space (e.g., e2 e4).");

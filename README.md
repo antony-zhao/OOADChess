@@ -9,19 +9,14 @@ moves.
 This is also very relevant for pawn promotion logic, where 
 piece strategy needs to change partway through the game.
 
-### (Partly TODO) Observer Pattern
+### Observer Pattern
 
 We use this to log things like moves, captures, checks, and checkmates. 
-In general this will be useful to observe any events, and 
-can be later used with a Swing viewer for a GUI of the game.
+This is then fed to a viewer created with Swing, allowing us to display the game in realtime.
 
-### (Partly TODO) Factory Pattern
+### Factory Pattern
 
-We will use this to actually create the concrete objects 
-inserted into the game and can define the strategies of 
-each piece as well. This allows us to make the classic chess 
-board, but we can also use it to insert pieces into the game 
-for something like Fischer Random.
+We use this to create our pieces, making it simple to create a lot pieces at once for setting up the board.
 
 ### Builder Pattern
 
@@ -30,7 +25,6 @@ being observed in the game, since there are many possible options
 for moves that we might want to have reported, such as if a move 
 captures a piece, is a check, or any combination of these.
 
-May also be useful for making the board itself.
-
 ### Singleton Pattern
 Our event bus is a singleton like how we had it in Polymorphia.
+We use this to manage our updates and feed them to the observer, allowing the display to stay up to date.

@@ -23,7 +23,7 @@ public class ChessBoardDisplay extends Observer {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 
-        // 1. Build the 8x8 Board Grid
+        // Make the 8x8 grid
         JPanel boardPanel = new JPanel(new GridLayout(8, 8));
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -35,7 +35,7 @@ public class ChessBoardDisplay extends Observer {
             }
         }
 
-        // 2. Build Rank Labels (8 down to 1) on the Left
+        // Add row labels
         JPanel rankPanel = new JPanel(new GridLayout(8, 1));
         rankPanel.setPreferredSize(new Dimension(30, 0));
         for (int row = 0; row < 8; row++) {
@@ -44,7 +44,7 @@ public class ChessBoardDisplay extends Observer {
             rankPanel.add(rankLabel);
         }
 
-        // 3. Build File Labels (a through h) on the Bottom
+        // Add column labels
         JPanel filePanel = new JPanel(new GridLayout(1, 8));
         filePanel.setBorder(BorderFactory.createEmptyBorder(4, 30, 4, 0)); // 30px left offset matches rankPanel
         for (char file = 'a'; file <= 'h'; file++) {
@@ -53,7 +53,7 @@ public class ChessBoardDisplay extends Observer {
             filePanel.add(fileLabel);
         }
 
-        // 4. Combine Board + Rank/File Labels into a Wrapper Panel
+        // Create the board object
         JPanel boardWithLabels = new JPanel(new BorderLayout());
         boardWithLabels.add(rankPanel, BorderLayout.WEST);
         boardWithLabels.add(boardPanel, BorderLayout.CENTER);
@@ -62,7 +62,7 @@ public class ChessBoardDisplay extends Observer {
         resetSquareColors();
         initializeStartingBoard();
 
-        // 5. Configure Status Bar
+        // Add status bar (nice to see the updates)
         statusBar.setFont(new Font("SansSerif", Font.BOLD, 16));
         statusBar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -130,7 +130,6 @@ public class ChessBoardDisplay extends Observer {
             String piece = startSq.getText();
             Color movingColor = startSq.getForeground();
 
-            // Promote Pawn to Queen symbol
             if (ctx.isPromote) {
                 piece = QUEEN;
             }

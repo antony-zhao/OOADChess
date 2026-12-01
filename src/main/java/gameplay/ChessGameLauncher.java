@@ -6,15 +6,14 @@ import observers.EventBus;
 
 public class ChessGameLauncher {
     public static void main(String[] args) {
-        // 1. Set up the display and register it on the EventBus
+        // Setup display
         ChessBoardDisplay display = new ChessBoardDisplay();
         EventBus.getBus().addObserver(display);
 
-        // 2. Build the core game objects
-        Board board = new Board("default"); //use the basic board setup
+        // Setup actual board
+        Board board = new Board("default"); // made this default board maker for ease of use
         PlayChess game = new PlayChess(board);
 
-        // 3. Hand off control to the game loop
         game.play();
     }
 }
