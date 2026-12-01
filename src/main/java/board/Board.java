@@ -121,13 +121,26 @@ public class Board {
     }
 
     public boolean isLegalMove(String startLocation, String endLocation) {
-        if (!isValidSquare(startLocation) || !isValidSquare(endLocation) || startLocation.equals(endLocation))
-        {
+        if (!isValidSquare(startLocation)) {
             return false;
         }
 
         Piece moving = pieceAt(startLocation);
         if (moving == null || moving.getSide() != whiteTurn) {
+            return false;
+        }
+
+        boolean kingSideCastle = endLocation.equals("O-O");
+        boolean queenSideCastle = endLocation.equals("O-O-O");
+        boolean castling = moving.getStrategy().isKing() && (kingSideCastle || queenSideCastle);
+        if (castling) {
+            String destination = resolveKingMove(startLocation, endLocation);
+            return moving.getStrategy().pseudoLegalMoves(this, startLocation, moving.getSide())
+                    .contains(endLocation)
+                    && canCastle(startLocation, destination, moving.getSide());
+        }
+
+        if (!isValidSquare(endLocation) || startLocation.equals(endLocation)) {
             return false;
         }
 
@@ -150,6 +163,17 @@ public class Board {
         String kingSquare = findKing(whiteSide);
 
         return kingSquare != null && isSquareAttacked(kingSquare, !whiteSide);
+    }
+
+    private String resolveKingMove(String from, String to) {
+        Piece piece = pieceAt(from);
+        if (piece == null || !piece.getStrategy().isKing()) return to;
+
+        return switch (to) {
+            case "O-O" -> "g" + from.charAt(1);
+            case "O-O-O" -> "c" + from.charAt(1);
+            default -> to;
+        };
     }
 
     private boolean canCastle(String from, String to, boolean side) {
@@ -188,8 +212,9 @@ public class Board {
         }
 
 
-        String transit = (kingSide ? "f" : "d") + homeRank; // the square before the final location
-        return !isSquareAttacked(transit, !side) && !isSquareAttacked(to, !side);
+        String transit = (kingSide ? "f" : "d") + homeRank;
+        return !isSquareAttacked(transit, !side)
+                && !isSquareAttacked(to, !side);
     }
 
     public boolean isSquareAttacked(String square, boolean byWhite) {
@@ -245,6 +270,12 @@ public class Board {
             return false;
         }
         Piece moving = pieceAt(startLocation);
+        boolean kingSideCastle = moving.getStrategy().isKing() && endLocation.equals("O-O");
+        boolean queenSideCastle = moving.getStrategy().isKing() && endLocation.equals("O-O-O");
+        String destination = (kingSideCastle || queenSideCastle)
+                ? resolveKingMove(startLocation, endLocation)
+                : endLocation;
+
         moving.move();
         place(startLocation, null);
         place(endLocation, moving);
@@ -252,6 +283,18 @@ public class Board {
         turnBuilder = turnBuilder.isCheck(isInCheck(whiteTurn));
         turnBuilder = turnBuilder.startLocation(startLocation);
         turnBuilder = turnBuilder.endLocation(endLocation);
+        place(destination, moving);
+
+        if (kingSideCastle || queenSideCastle) {
+            int homeRank = moving.getSide() ? 1 : 8;
+            String rookFrom = (kingSideCastle ? "h" : "a") + homeRank;
+            String rookTo = (kingSideCastle ? "f" : "d") + homeRank;
+            Piece rook = pieceAt(rookFrom);
+            rook.move();
+            place(rookFrom, null);
+            place(rookTo, rook);
+        }
+
         whiteTurn = !whiteTurn;
         Context turnContext = turnBuilder.build();
         EventBus.getBus().updateObservers(turnContext);

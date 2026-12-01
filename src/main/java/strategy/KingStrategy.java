@@ -20,7 +20,9 @@ public class KingStrategy extends Strategy {
 
     @Override
     public List<String> attackedSquares(Board board, String startLocation, boolean isWhite) {
-        return pseudoLegalMoves(board, startLocation, isWhite);
+        return slidingMoves(board, startLocation, new int[][] {
+                {1, 1}, {1, -1}, {-1, 1}, {-1, -1}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+        }, 1);
     }
 
     public void move() {
