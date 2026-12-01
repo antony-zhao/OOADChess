@@ -12,32 +12,32 @@ public class PawnStrategy extends Strategy {
     public List<String> pseudoLegalMoves(Board board, String startLocation, boolean isWhite) {
         List<String> moves = new ArrayList<>();
         if (isWhite) {
-            if (hasMoved()) {
-                moves.addAll(slidingMoves(board, startLocation, new int[][] { {0, 1} }, 1));
+            if (!hasMoved()) {
+                moves.addAll(slidingMoves(board, startLocation, new int[][]{{0, 1}}, 2));
             } else {
-                moves.addAll(slidingMoves(board, startLocation, new int[][] { {0, 1} }, 2));
+                moves.addAll(slidingMoves(board, startLocation, new int[][]{{0, 1}}, 1));
             }
-            String diag1 = offset(startLocation, 1, 1);
-            String diag2 = offset(startLocation, 1, -1);
-            if (board.pieceAt(diag1) != null) {
-                moves.add(diag1);
+            String leftCapture = offset(startLocation, -1, 1);
+            String rightCapture = offset(startLocation, 1, 1);
+            if (Board.isValidSquare(leftCapture) && board.pieceAt(leftCapture) != null) {
+                moves.add(leftCapture);
             }
-            if (board.pieceAt(diag2) != null) {
-                moves.add(diag2);
+            if (Board.isValidSquare(rightCapture) && board.pieceAt(rightCapture) != null) {
+                moves.add(rightCapture);
             }
         } else {
-            if (hasMoved()) {
-                moves.addAll(slidingMoves(board, startLocation, new int[][] { {0, -1} }, 1));
+            if (!hasMoved()) {
+                moves.addAll(slidingMoves(board, startLocation, new int[][]{{0, -1}}, 2));
             } else {
-                moves.addAll(slidingMoves(board, startLocation, new int[][] { {0, -1} }, 2));
+                moves.addAll(slidingMoves(board, startLocation, new int[][]{{0, -1}}, 1));
             }
-            String diag1 = offset(startLocation, -1, 1);
-            String diag2 = offset(startLocation, -1, -1);
-            if (board.pieceAt(diag1) != null) {
-                moves.add(diag1);
+            String leftCapture = offset(startLocation, -1, -1);
+            String rightCapture = offset(startLocation, 1, -1);
+            if (Board.isValidSquare(leftCapture) && board.pieceAt(leftCapture) != null) {
+                moves.add(leftCapture);
             }
-            if (board.pieceAt(diag2) != null) {
-                moves.add(diag2);
+            if (Board.isValidSquare(rightCapture) && board.pieceAt(rightCapture) != null) {
+                moves.add(rightCapture);
             }
         }
         return moves;
@@ -46,9 +46,9 @@ public class PawnStrategy extends Strategy {
     @Override
     public List<String> attackedSquares(Board board, String startLocation, boolean isWhite) {
         if (isWhite) {
-            return slidingMoves(board, startLocation, new int[][] { {1, 1}, {1, -1} }, 1);
+            return slidingMoves(board, startLocation, new int[][]{{-1, 1}, {1, 1}}, 1);
         } else {
-            return slidingMoves(board, startLocation, new int[][] { {-1, 1}, {-1, -1} }, 1);
+            return slidingMoves(board, startLocation, new int[][]{{-1, -1}, {1, -1}}, 1);
         }
     }
 

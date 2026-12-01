@@ -135,6 +135,18 @@ public class ChessBoardDisplay extends Observer {
                 piece = QUEEN;
             }
 
+            if (ctx.isCastle) {
+                int rank = ctx.startLocation.charAt(1) == '1' ? 7 : 0;
+                boolean kingSide = ctx.endLocation.charAt(0) == 'g';
+                int rookFromCol = kingSide ? 7 : 0;
+                int rookToCol = kingSide ? 5 : 3;
+                JLabel rookFrom = squares[rank][rookFromCol];
+                JLabel rookTo = squares[rank][rookToCol];
+                rookTo.setText(rookFrom.getText());
+                rookTo.setForeground(rookFrom.getForeground());
+                rookFrom.setText("");
+            }
+
             endSq.setText(piece);
             endSq.setForeground(movingColor);
             startSq.setText("");

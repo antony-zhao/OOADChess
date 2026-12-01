@@ -121,7 +121,7 @@ public class Board {
     }
 
     public boolean isLegalMove(String startLocation, String endLocation) {
-        if (!isValidSquare(startLocation)) {
+        if (!isValidSquare(startLocation) || endLocation == null) {
             return false;
         }
 
@@ -258,9 +258,6 @@ public class Board {
         } finally {
             place(from, moving);
             place(to, captured);
-            if (captured != null) {
-                turnBuilder = turnBuilder.isCapture(true);
-            }
         }
     }
 
@@ -276,14 +273,15 @@ public class Board {
                 ? resolveKingMove(startLocation, endLocation)
                 : endLocation;
 
+        Piece captured = pieceAt(destination);
         moving.move();
         place(startLocation, null);
-        place(endLocation, moving);
-        promote(moving, endLocation);
-        turnBuilder = turnBuilder.isCheck(isInCheck(whiteTurn));
-        turnBuilder = turnBuilder.startLocation(startLocation);
-        turnBuilder = turnBuilder.endLocation(endLocation);
         place(destination, moving);
+        if (captured != null) turnBuilder.isCapture(true);
+        promote(moving, destination);
+        turnBuilder = turnBuilder.isCheck(isInCheck(!whiteTurn));
+        turnBuilder = turnBuilder.startLocation(startLocation);
+        turnBuilder = turnBuilder.endLocation(destination);
 
         if (kingSideCastle || queenSideCastle) {
             int homeRank = moving.getSide() ? 1 : 8;
@@ -293,6 +291,7 @@ public class Board {
             rook.move();
             place(rookFrom, null);
             place(rookTo, rook);
+            turnBuilder.isCastle(true);
         }
 
         whiteTurn = !whiteTurn;
@@ -303,10 +302,10 @@ public class Board {
 
     public void promote(Piece piece, String endLocation) {
         if (piece.getStrategy().isPawn()) {
-            if (whiteTurn && endLocation.matches(".*[8].*")) {
+            if (whiteTurn && endLocation.endsWith("8")) {
                 piece.promote();
                 turnBuilder = turnBuilder.isPromote(true);
-            } else if (!whiteTurn && endLocation.matches(".*[1].*")) {
+            } else if (!whiteTurn && endLocation.endsWith("1")) {
                 piece.promote();
                 turnBuilder = turnBuilder.isPromote(true);
             }
